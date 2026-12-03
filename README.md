@@ -12,7 +12,7 @@ cd lessonboard
 docker compose up -d
 ```
 
-The first start builds the images, which takes a few minutes. Then open <http://localhost:8080> and create the administrator account: your name, the email you sign in with, a password, your business name, time zone and currency. Tick **Add a sample tutor, students and parent** to try lessons straight away; those accounts (`tutor@example.test`, `sam@example.test`, `maya@example.test`, `priya@example.test`) share your password.
+The first start builds the images, which takes a few minutes. Then open <http://localhost:8848> and create the administrator account: your name, the email you sign in with, a password, your business name, time zone and currency. Tick **Add a sample tutor, students and parent** to try lessons straight away; those accounts (`tutor@example.test`, `sam@example.test`, `maya@example.test`, `priya@example.test`) share your password.
 
 Everything else is under **Settings** once you are signed in: business details, lesson and booking rules, payments, email, accounts, data retention and the legal documents. Changes apply immediately.
 

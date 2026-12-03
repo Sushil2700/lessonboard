@@ -1,4 +1,4 @@
-# Start:  docker compose up -d   then open http://localhost:8080
+# Start:  docker compose up -d   then open http://localhost:8848
 # Optional settings go in a .env file next to this one; see README.md.
 x-app: &app
   image: lessonboard-app:local
@@ -42,7 +42,7 @@ services:
     environment:
       SECRETS_FILE: /config/secrets.env
       DOMAIN: ${DOMAIN:-}
-      HTTP_PORT: ${HTTP_PORT:-8080}
+      HTTP_PORT: ${HTTP_PORT:-8848}
       PUBLIC_IP: ${PUBLIC_IP:-}
       LIVEKIT_INTERNAL_URL: http://livekit:7880
       BACKUP_DESTINATION: /backups
@@ -74,7 +74,7 @@ services:
     environment:
       SITE_ADDRESS: ${DOMAIN:-:80}
     ports:
-      - ${HTTP_PORT:-8080}:80
+      - ${HTTP_PORT:-8848}:80
       - ${HTTPS_PORT:-8443}:443
       - ${HTTPS_PORT:-8443}:443/udp
     volumes: [caddy-data:/data, caddy-config:/config]

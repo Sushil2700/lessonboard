@@ -11,7 +11,7 @@ const currency = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, 'Use a thre
 /** Infrastructure, set by Docker Compose and the generated secrets file. Never edited in the app. */
 const infrastructure = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  APP_URL: z.url().default('http://localhost:8080'), DATABASE_URL: z.url(),
+  APP_URL: z.url().default('http://localhost:8848'), DATABASE_URL: z.url(),
   SESSION_SECRET: z.string().min(24), BACKUP_ENCRYPTION_KEY: z.string().regex(/^[a-f0-9]{64}$/, 'Use a generated 32-byte hex key'),
   LIVEKIT_API_KEY: z.string().min(1).default('lessonboard'), LIVEKIT_API_SECRET: z.string().min(24),
   LIVEKIT_INTERNAL_URL: z.url().default('http://localhost:7880'), VAPID_PUBLIC_KEY: z.string().min(1), VAPID_PRIVATE_KEY: z.string().min(1),
