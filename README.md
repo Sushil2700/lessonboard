@@ -1,32 +1,39 @@
 # Lessonboard
 
-Self-hosted online lessons for tutoring businesses: a shared whiteboard and code editor that keep every lesson's work, video calls, bookings and payments, messaging, invoices and a parent portal. One administrator runs the business settings; tutors teach; students and parents book and join.
+## Purpose
 
-## Try it
+Self-hosted online lessons for tutoring businesses: a shared whiteboard and code editor that keep every lesson's work, video calls, bookings and payments, invoices, messaging and a parent portal. One administrator manages the business; tutors teach; students and parents book and join.
 
-You need Git and Docker with the Compose plugin. On Linux, install or update them from your package manager or with Docker's script (`curl -fsSL https://get.docker.com | sh`); on Mac or Windows, install Docker Desktop.
+## Initial setup
+
+Requirements: Git and Docker with the Compose plugin. On Linux, install or update Docker from your package manager or with `curl -fsSL https://get.docker.com | sh`; on Mac or Windows, install Docker Desktop.
 
 ```sh
-git clone <this repository> lessonboard
+git clone https://github.com/Sushil2700/lessonboard.git
 cd lessonboard
 docker compose up -d
 ```
 
-The first start builds the images, which takes a few minutes. Then open <http://localhost:8848> and create the administrator account: your name, the email you sign in with, a password, your business name, time zone and currency. Tick **Add a sample tutor, students and parent** to try lessons straight away; those accounts (`tutor@example.test`, `sam@example.test`, `maya@example.test`, `priya@example.test`) share your password.
+The first start builds the images (a few minutes). Open <http://localhost:8848> and create the administrator account: name, sign-in email, password, business name, time zone and currency. Tick **Add a sample tutor, students and parent** to try a lesson straight away; those accounts share your password.
 
-Everything else is under **Settings** once you are signed in: business details, lesson and booking rules, payments, email, accounts, data retention and the legal documents. Changes apply immediately.
+No configuration is needed for this: secrets are generated on first start, payments are simulated and email stays in the admin's email log.
 
-Out of the box nothing leaves the server:
+## Full setup
 
-- **Payments are simulated.** Lessons are confirmed without moving money and are labelled as tests. Enter Stripe keys in Settings → Payments and switch to Stripe to take real payments (webhook: `https://<your domain>/api/stripe/webhook`).
-- **Email is kept in the log.** Settings → Email chooses SMTP delivery. Until then, invitation and password links appear in full under **Email**, so you can pass them on yourself.
-- **Terms and privacy notice are templates.** Edit and publish them in Settings → Legal after a review for your country.
+### 1. Environment (`.env`)
 
-Browsers only allow the camera on `https://` addresses or `localhost`, so to use calls from other devices, run it on a domain as below.
+Optional. Create `.env` next to `compose.yaml` (start from `.env.example`), then run `docker compose up -d` again.
 
-## Run it on a server
+| Variable | Default | Purpose |
+|---|---|---|
+| `DOMAIN` | empty | Public domain name. Turns on automatic HTTPS (Let's Encrypt). |
+| `HTTP_PORT` | `8848` | Port for the app. Set `80` when `DOMAIN` is set. |
+| `HTTPS_PORT` | `8443` | HTTPS port. Set `443` when `DOMAIN` is set. |
+| `RTC_TCP_PORT` | `7881` | Video media over TCP. |
+| `RTC_UDP_PORT` | `7882` | Video media over UDP. |
+| `PUBLIC_IP` | empty | Address browsers use for video, if automatic detection picks the wrong one. |
 
-Point a domain's DNS at the server, then create a `.env` file next to `compose.yaml`:
+A server with a domain:
 
 ```sh
 DOMAIN=lessons.example.com
@@ -34,63 +41,32 @@ HTTP_PORT=80
 HTTPS_PORT=443
 ```
 
-and run `docker compose up -d` again. Caddy gets a certificate automatically. Open these ports in the firewall: 80 and 443 (TCP), and the video ports 7881/TCP and 7882/UDP. `.env.example` lists every option.
+Point the domain's DNS at the server and open ports 80/TCP, 443/TCP, 7881/TCP and 7882/UDP. Hosting without a domain is covered in [docs/hosting.md](docs/hosting.md).
 
-## Updating, backups and data
+### 2. API keys and providers
 
-```sh
-git pull && docker compose up -d --build     # update
-docker compose logs -f app                   # application log
-docker compose down                          # stop; data is kept
-```
+Entered by the administrator in the app under **Settings**, not in `.env`.
 
-Data lives in Docker volumes (`postgres-data`, `app-data`, `config`). `docker compose down -v` deletes it permanently.
+| Provider | Where | What to enter |
+|---|---|---|
+| Stripe (payments) | Settings → Payments | Secret key (`sk_live_…` or `sk_test_…`) and webhook signing secret. Create the webhook at `https://<your domain>/api/stripe/webhook`, then set **Payments** to Stripe. |
+| SMTP (email) | Settings → Email | Host, port, TLS, user, password and from address, then set **Delivery** to SMTP. **Email → Email sending and DNS checks** checks your DNS records and sends a test email. |
 
-An encrypted backup of the database and uploaded files is written every night at 03:00 (in the business time zone) to `./backups`; copy that folder somewhere else. Backups are encrypted with `BACKUP_ENCRYPTION_KEY`, generated on the first start: keep a copy of it apart from the backups, because they cannot be restored without it.
+Also review Settings → Business (name, address, tax) and Settings → Legal (the terms and privacy notice are templates).
 
-```sh
-docker compose exec app cat /config/secrets.env                    # shows the key; store it safely
-docker compose exec app node_modules/.bin/tsx scripts/backup.ts    # back up now
-```
+### 3. Generated secrets
 
-To restore, start an empty installation with the same `secrets.env`, then run `RESTORE_DATABASE_URL=<empty database URL> node_modules/.bin/tsx scripts/restore.ts <file>` in the `app` container before anyone signs in.
-
-## Using the whiteboard
-
-Each tutor and student pair has saved whiteboard and code tabs. Tutors and students can open them at any time, not only during a lesson; parents can view them. The camera and microphone check opens when a lesson starts: choose **Join lesson**, or **Draw without call** on a second device such as a tablet.
-
-In the top bar, the lock button locks the student's view to the tutor's screen, the calculator is shared by both, and the full-screen button fills the browser tab. Cameras sit in a resizable pane on the right or float over the board.
-
-Shortcuts: **D** pen, **H** highlighter, **E** eraser, **S** select, **T** text, **R** shapes, **V** hand. Hold Space, middle-drag or right-drag to pan. Ctrl/Cmd+A selects, Ctrl/Cmd+D duplicates. Paste text or images straight onto the board.
-
-## How it is built
-
-- `apps/web`: React interface, Konva whiteboard, CodeMirror editor, LiveKit video client.
-- `apps/api`: Fastify API on PostgreSQL (Drizzle): accounts, bookings, payments, settings.
-- `apps/sync`: Hocuspocus/Yjs collaboration server; saves every board to PostgreSQL.
-- `apps/worker`: scheduled jobs for email, reminders, refunds, recurring lessons, retention and backups.
-- `packages/shared`: contracts, booking policy and the settings schema (`settings.ts` lists every setting).
-- `server.ts`: runs the API, sync server and jobs in one process.
-- `compose.yaml`: `init` creates secrets and the video configuration once; then `postgres`, `app`, `livekit` (video) and `web` (Caddy, which serves the interface and routes `/api`, `/sync` and `/livekit`).
-
-Known limitations: sign-in throttling counts by IP address. Calls need the video ports reachable directly; there is no TURN relay over port 443 for very restrictive networks. Currencies must use two decimal places. Settings, including the Stripe and SMTP secrets, are stored in the database, so protect its backups.
-
-## Development
-
-Requires Node 22.13 or newer, pnpm 10 and PostgreSQL 18 (with the `btree_gist` extension, included in standard builds).
+Created once in the `config` volume. Keep a copy of `BACKUP_ENCRYPTION_KEY` away from the backups; they cannot be restored without it.
 
 ```sh
-pnpm install
-pnpm secrets      # generates .local/config/secrets.env and livekit.yaml once
-cat > .env <<'EOF'
-SECRETS_FILE=.local/config/secrets.env
-DATABASE_URL=postgresql://localhost/lessonboard
-APP_URL=http://localhost:5173
-EOF
-pnpm dev          # API, sync and jobs
-pnpm dev:web      # interface on http://localhost:5173
+docker compose exec app cat /config/secrets.env
 ```
 
-Video in development needs LiveKit on port 7880, for example `docker run --rm -p 7880:7880 -p 7881:7881 -p 7882:7882/udp -v $PWD/.local/config:/config livekit/livekit-server:v1.13.9 --config /config/livekit.yaml`.
+### Documentation
 
-Checks: `pnpm check` runs lint, types, server tests (they create and drop their own databases, so the database user needs `CREATEDB`), client tests and the build; `pnpm test:lesson-tools` checks the whiteboard engine. Browser tests (`pnpm test:e2e`) run against a running installation with demo accounts from `pnpm seed:demo`; set `TEST_BASE_URL` and, for a Docker installation, copy `/app/.local/demo-accounts.json` out of the `app` container into `.local/`.
+- [Hosting](docs/hosting.md): domains, ports, running without a domain
+- [Configuration](docs/configuration.md): every Settings group, payments, email, legal
+- [Operations](docs/operations.md): updates, logs, data, backups and restore
+- [Using Lessonboard](docs/using.md): roles, lessons and the whiteboard
+- [Architecture](docs/architecture.md): components and known limitations
+- [Development](docs/development.md): local setup and tests
