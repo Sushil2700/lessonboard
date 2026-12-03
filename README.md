@@ -1,5 +1,5 @@
 # Lessonboard
-
+This is a local fork of a system I had built for my own business, then used Claude code to port as a Platform that can be used by any business
 ## Purpose
 A step to independence from services like LessonSpace (This project has no coorelation to any services and is a clean start, from only inspirations of the services).
 
