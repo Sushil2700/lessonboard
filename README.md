@@ -1,6 +1,7 @@
 # Lessonboard
 
 ## Purpose
+A step to independence from services like LessonSpace (This project has no coorelation to any services and is a clean start, from only inspirations of the services).
 
 Self-hosted online lessons for tutoring businesses: a shared whiteboard and code editor that keep every lesson's work, video calls, bookings and payments, invoices, messaging and a parent portal. One administrator manages the business; tutors teach; students and parents book and join.
 
@@ -19,6 +20,7 @@ The first start builds the images (a few minutes). Open <http://localhost:8848> 
 No configuration is needed for this: secrets are generated on first start, payments are simulated and email stays in the admin's email log.
 
 ## Full setup
+(Claude code/codex, can do this quick and easily)
 
 ### 1. Environment (`.env`)
 
