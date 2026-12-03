@@ -1,0 +1,18 @@
+{
+  "name": "@lessonboard/worker",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@napi-rs/canvas": "1.0.10",
+    "@lessonboard/api": "workspace:*",
+    "@lessonboard/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "fflate": "0.8.3",
+    "nodemailer": "10.0.16",
+    "pdfjs-dist": "6.4.299",
+    "perfect-freehand": "1.2.3",
+    "pg-boss": "12.37.1",
+    "web-push": "3.6.7",
+    "yjs": "13.6.33"
+  }
+}

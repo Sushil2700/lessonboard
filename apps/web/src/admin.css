@@ -1,0 +1,35 @@
+/* Administrator console: no supplied PNG, so it reuses the card, table, status and modal patterns of the tutor screens. */
+.admin-content{gap:32px}
+.admin-period{font-weight:400}.admin-period select{width:auto}
+.admin-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.admin-tile{display:grid;gap:4px;padding:16px 20px;align-content:start}.admin-tile strong{font-size:24px;font-weight:600;overflow-wrap:anywhere}.admin-tile small{font-size:13px}
+.admin-table-wrap{border:1px solid var(--border);border-radius:12px;overflow:auto;background:var(--surface)}
+.admin-table{width:100%;border-collapse:collapse;font-size:14px}
+.admin-table th,.admin-table td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--border);vertical-align:middle}
+.admin-table th{font-weight:400;color:var(--muted);font-size:13px;white-space:nowrap}
+.admin-table tr:last-child td{border-bottom:0}.admin-table td button{min-height:36px;padding:6px 12px}
+.admin-table code,.admin-logs code{font:12px 'JetBrains Mono',monospace;overflow-wrap:anywhere}
+.admin-filters{align-items:flex-end}.admin-filters label:last-child{min-width:160px}
+.modal.admin-editor{width:min(560px,calc(100vw - 48px));max-height:calc(100dvh - 48px);overflow:auto}.admin-editor select{min-width:0}
+.admin-content .row select{width:auto;min-width:0}.admin-editor h2{margin:0}
+.admin-logs{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--surface);max-height:520px;overflow:auto;font-size:13px}
+.admin-logs li{display:grid;grid-template-columns:170px 56px minmax(0,1fr);gap:12px;padding:8px 16px;border-bottom:1px solid var(--border)}
+.admin-logs li span{display:grid;gap:4px;overflow-wrap:anywhere}.admin-logs time{color:var(--muted)}
+.admin-logs .log-warn b{color:var(--amber)}.admin-logs .log-error b,.admin-logs .log-fatal b{color:var(--red)}
+@media(max-width:600px){
+  .admin-tiles{grid-template-columns:1fr 1fr}.admin-tile{padding:12px}.admin-tile strong{font-size:20px}
+  .admin-table thead{display:none}.admin-table,.admin-table tbody,.admin-table tr,.admin-table td{display:block;width:100%}
+  .admin-table tr{padding:8px 0;border-bottom:1px solid var(--border)}.admin-table td{border:0;padding:4px 16px;display:flex;justify-content:space-between;gap:12px;text-align:right}
+  .admin-table td::before{content:attr(data-label);color:var(--muted);text-align:left}.admin-table td[colspan]::before{content:none}
+  .admin-logs li{grid-template-columns:1fr auto}.admin-logs li span{grid-column:1/-1}
+}
+.admin-start{justify-self:start}
+.admin-email-forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.admin-recipient{display:grid;gap:2px;overflow-wrap:anywhere}.admin-recipient small{color:var(--muted);font-size:12px}
+.admin-pager{align-items:center;gap:12px}
+.admin-details{display:grid;gap:8px;margin:0;font-size:14px}.admin-details div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px}
+.admin-details dt{color:var(--muted)}.admin-details dd{margin:0;overflow-wrap:anywhere}
+.admin-email-text{margin:0;padding:16px;border:1px solid var(--border);border-radius:8px;background:var(--soft);color:var(--text);font:13px/1.6 'JetBrains Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto}
+@media(max-width:600px){.admin-details div{grid-template-columns:1fr;gap:2px}.admin-recipient{text-align:right}}
+.admin-tabs{flex-wrap:wrap;gap:8px}.card.settings-form{gap:20px}.settings-form>label:not(.checkbox){display:grid;gap:8px}.settings-form>label small{margin-top:-4px}
+.legal-editor{width:100%;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;line-height:1.6;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}

@@ -1,0 +1,14 @@
+{
+  "name": "@lessonboard/sync",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@lessonboard/shared": "workspace:*",
+    "@lessonboard/api": "workspace:*",
+    "yjs": "13.6.33",
+    "@hocuspocus/server": "4.7.0",
+    "@hocuspocus/extension-database": "4.7.0",
+    "jose": "6.2.12",
+    "drizzle-orm": "0.45.4"
+  }
+}

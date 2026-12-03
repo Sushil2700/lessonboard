@@ -1,0 +1,35 @@
+/* Layout refinement: contained sections, a tidier sidebar and content centred in the space beside it. */
+.page{margin-inline:auto;width:100%}
+.page-header{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 20px;margin-bottom:24px}
+.page-header h1{font-size:24px;letter-spacing:-.4px}
+.home-sections>section:not(.child-block),.settings-content>section,.email-settings>section,.booking-detail>section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px}
+.home-sections>section>h2,.settings-content>section>h2{margin-bottom:12px}
+.home-sections .empty-line,.home-sections .muted:last-child{padding-bottom:0}
+.home-sections .list-row:last-child{border-bottom:0;padding-bottom:0}
+.detail-sidebar,.people-list{background:var(--surface)}
+.sidebar-item{border-radius:0}
+.split-page>.page{padding-top:32px}
+@media(min-width:901px){
+  .navigation{padding:20px 14px;gap:20px;box-shadow:1px 0 0 var(--border)}
+  .navigation .brand{padding:12px;background:var(--soft);color:var(--accent);border-radius:10px;text-align:center;font-weight:600}
+  .navigation nav{padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+  .navigation .nav-end{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--bg);text-align:center}
+  .navigation .nav-end button,.navigation .nav-end .button{width:100%}
+  .page{max-width:1120px;padding:40px 40px 56px}
+  .home-sections:not(.parent-home-sections):not(.student-home-sections){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px}
+  .home-sections:not(.parent-home-sections):not(.student-home-sections)>*{grid-column:1/-1}
+  .home-sections:not(.parent-home-sections):not(.student-home-sections)>section{grid-column:auto}
+  .home-sections:not(.parent-home-sections):not(.student-home-sections)>section:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(min-width:901px) and (max-width:1100px){.page{padding:32px 24px}}
+/* Containment: long unbroken text (links, notes, names) wraps inside its card instead of widening it past the screen. */
+:where(p,dd,dt,li,small,label,blockquote,h1,h2,h3,h4,.muted){overflow-wrap:anywhere}
+/* Table cells keep whole words so wide tables scroll inside their wrapper instead of squeezing letters apart. */
+:where(td,th){overflow-wrap:break-word}:where(button,.button,select){overflow-wrap:normal}
+:where(.stack,.stack-sm,.page,.home-sections)>*,.grow,.booking-main,.review-card>*,.action-card>*,.booking-summary>div>*{min-width:0}
+img,video,canvas,svg{max-width:100%}
+.modal{max-width:calc(100vw - 48px)}
+@media(min-width:901px) and (max-width:1280px){.navigation{padding:16px 8px}.navigation nav{padding:4px}.navigation .nav-end{padding:8px 4px}.navigation :is(nav,.nav-end)>*{min-width:0;max-width:100%}.navigation .nav-end .text-button{font-size:12px;padding:6px 2px}}
+.slot-options button:has(.length-note){flex-direction:column;gap:0;white-space:nowrap}.length-note{overflow-wrap:normal}
+input,select,textarea{max-width:100%;min-width:0}
+.section-tabs{overflow-x:auto;scrollbar-width:none}.section-tabs button{min-width:0}@media(max-width:360px){.section-tabs button{padding:10px 4px;font-size:13px}}

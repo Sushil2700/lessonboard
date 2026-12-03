@@ -1,0 +1,92 @@
+# Start:  docker compose up -d   then open http://localhost:8080
+# Optional settings go in a .env file next to this one; see README.md.
+x-app: &app
+  image: lessonboard-app:local
+  build: {context: ., target: app}
+  init: true
+  volumes: [config:/config, app-data:/app/.local]
+  logging: &logging
+    driver: json-file
+    options: {max-size: 10m, max-file: '3'}
+
+services:
+  init:
+    <<: *app
+    command: [node_modules/.bin/tsx, scripts/init.ts]
+    environment:
+      DOMAIN: ${DOMAIN:-}
+      PUBLIC_IP: ${PUBLIC_IP:-}
+      RTC_TCP_PORT: ${RTC_TCP_PORT:-7881}
+      RTC_UDP_PORT: ${RTC_UDP_PORT:-7882}
+    restart: 'no'
+
+  postgres:
+    image: postgres:18.6-alpine
+    environment:
+      POSTGRES_DB: lessonboard
+      POSTGRES_USER: lessonboard
+      POSTGRES_PASSWORD_FILE: /config/db_password
+    volumes: [config:/config:ro, postgres-data:/var/lib/postgresql]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U lessonboard -d lessonboard]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      init: {condition: service_completed_successfully}
+    restart: unless-stopped
+    logging: *logging
+
+  app:
+    <<: *app
+    environment:
+      SECRETS_FILE: /config/secrets.env
+      DOMAIN: ${DOMAIN:-}
+      HTTP_PORT: ${HTTP_PORT:-8080}
+      PUBLIC_IP: ${PUBLIC_IP:-}
+      LIVEKIT_INTERNAL_URL: http://livekit:7880
+      BACKUP_DESTINATION: /backups
+    volumes: [config:/config:ro, app-data:/app/.local, ./backups:/backups]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+
+  livekit:
+    image: livekit/livekit-server:v1.13.9
+    command: [--config, /config/livekit.yaml]
+    volumes: [config:/config:ro]
+    ports:
+      - ${RTC_TCP_PORT:-7881}:${RTC_TCP_PORT:-7881}/tcp
+      - ${RTC_UDP_PORT:-7882}:${RTC_UDP_PORT:-7882}/udp
+    depends_on:
+      init: {condition: service_completed_successfully}
+    restart: unless-stopped
+    logging: *logging
+
+  web:
+    image: lessonboard-web:local
+    build: {context: ., target: web}
+    environment:
+      SITE_ADDRESS: ${DOMAIN:-:80}
+    ports:
+      - ${HTTP_PORT:-8080}:80
+      - ${HTTPS_PORT:-8443}:443
+      - ${HTTPS_PORT:-8443}:443/udp
+    volumes: [caddy-data:/data, caddy-config:/config]
+    depends_on:
+      app: {condition: service_healthy}
+      livekit: {condition: service_started}
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  config:
+  postgres-data:
+  app-data:
+  caddy-data:
+  caddy-config:

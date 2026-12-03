@@ -1,0 +1,10 @@
+import pg from 'pg';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import * as schema from './schema.js';
+import { settings } from './config.js';
+export const connectDatabase = (connectionString: string) => new pg.Pool({ connectionString, max: 10 });
+export const pool = connectDatabase(settings.DATABASE_URL);
+export const db = drizzle(pool, { schema });
+export type Database = typeof db;
+export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+export type Db = Database | Transaction;

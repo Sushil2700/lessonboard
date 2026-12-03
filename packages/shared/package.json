@@ -1,0 +1,16 @@
+{
+  "name": "@lessonboard/shared",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./settings": "./src/settings.ts",
+    "./policy": "./src/policy.ts",
+    "./geometry": "./src/geometry.ts"
+  },
+  "dependencies": {
+    "fractional-indexing": "4.0.0",
+    "perfect-freehand": "1.2.3",
+    "zod": "4.6.5"
+  }
+}
