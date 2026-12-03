@@ -4,6 +4,8 @@
 A step to independence from services like LessonSpace (This project has no coorelation to any services and is a clean start, from only inspirations of the services).
 
 Self-hosted online lessons for tutoring businesses: a shared whiteboard and code editor that keep every lesson's work, video calls, bookings and payments, invoices, messaging and a parent portal. One administrator manages the business; tutors teach; students and parents book and join.
+## Testing
+Tested with real lessons, hosted on ubuntu 26, whiteboard tested on Linux, Windows, Android, IOS, Mac, browsers tested: Firefox, Chrome(ium based), Safari, Duckduckgo
 
 ## Initial setup
 
