@@ -16,7 +16,7 @@ git clone https://github.com/Sushil2700/lessonboard.git
 cd lessonboard
 docker compose up -d
 ```
-![Note you may need to use sudo for docker compose]
+>[!Note] You may need to use sudo for docker compose, and voice/video will NOT work without domain see [docs](docs/hosting.md)
 
 The first start builds the images (a few minutes). Open <http://localhost:8848> and create the administrator account: name, sign-in email, password, business name, time zone and currency. Tick **Add a sample tutor, students and parent** to try a lesson straight away; those accounts share your password.
 
